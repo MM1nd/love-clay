@@ -1,3 +1,6 @@
+# Local dependency checkouts
+/deps/clay/
+
 # Prerequisites
 *.d
 
