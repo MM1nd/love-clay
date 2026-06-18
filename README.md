@@ -23,6 +23,18 @@ Then clone Clay into the location expected by `love-clay`:
 git clone https://github.com/nicbarker/clay.git modules/love-clay/deps/clay
 ```
 
+## Smoke test
+
+After building and packaging the module from the `love-native-modules`
+repository, run:
+
+```powershell
+.\dist\love\Release\love.exe --console .\modules\love-clay\examples\smoke
+```
+
+The app loads `clay.dll`, verifies that the native binding returns a valid
+minimum arena size, prints the result, and exits.
+
 ## Goals
 
 This project aims to provide:
