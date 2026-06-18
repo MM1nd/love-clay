@@ -6,11 +6,22 @@ if(NOT EXISTS "${LOVE_CLAY_CLAY_DIR}/clay.h")
 		"  git clone https://github.com/nicbarker/clay.git modules/love-clay/deps/clay")
 endif()
 
+add_library(love-native-api INTERFACE)
+target_include_directories(love-native-api INTERFACE
+	"${CMAKE_CURRENT_SOURCE_DIR}/include"
+	${LOVE_NATIVE_MODULES_LUAJIT_INCLUDE})
+target_compile_features(love-native-api INTERFACE c_std_99)
+
+add_library(love-clay-renderer INTERFACE)
+target_include_directories(love-clay-renderer INTERFACE
+	"${LOVE_CLAY_CLAY_DIR}")
+target_link_libraries(love-clay-renderer INTERFACE love-native-api)
+
 add_love_native_module(love-clay
 	OUTPUT_NAME clay
 	SOURCES
 		src/clay_impl.c
-		src/love_clay.c)
+		src/love_clay.c
+		src/love_clay_renderer_impl.c)
 
-target_include_directories(love-clay PRIVATE "${LOVE_CLAY_CLAY_DIR}")
-target_compile_features(love-clay PRIVATE c_std_99)
+target_link_libraries(love-clay PRIVATE love-clay-renderer)

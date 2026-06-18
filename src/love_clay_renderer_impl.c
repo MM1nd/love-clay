@@ -1,0 +1,3 @@
+#define LOVE_NATIVE_API_IMPLEMENTATION
+#define LOVE_CLAY_RENDERER_IMPLEMENTATION
+#include <love_clay_renderer.h>

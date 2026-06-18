@@ -33,7 +33,34 @@ repository, run:
 ```
 
 The app loads `clay.dll`, verifies that the native binding returns a valid
-minimum arena size, prints the result, and exits.
+minimum arena size, and displays a rectangle produced by a real Clay layout and
+the native LÖVE renderer.
+
+## LÖVE integration boundary
+
+LÖVE does not provide a stable external C or C++ API. Its maintainers explain
+the compatibility and maintenance reasons in
+[love2d/love#1205](https://github.com/love2d/love/issues/1205), including that
+internal APIs and ABI may change between releases.
+
+The renderer therefore does not call LÖVE's internal C++ implementation. It
+uses the Lua C API and the supplied `lua_State` to invoke the Lua-facing
+`love.graphics` API. This still relies on specific Lua function names and
+signatures, so those assumptions are isolated in
+[`include/love_native_api.h`](include/love_native_api.h). That header is a
+project-maintained compatibility adapter, not an official LÖVE native API, and
+must be verified when updating the LÖVE version used by this project.
+
+Native modules in the same CMake build can consume the header-only targets
+directly:
+
+```cmake
+target_link_libraries(my-module PRIVATE love-native-api)
+target_link_libraries(my-clay-module PRIVATE love-clay-renderer)
+```
+
+`love-native-api` exposes only the LÖVE adapter. `love-clay-renderer` adds the
+Clay headers and depends on `love-native-api`.
 
 ## Goals
 
