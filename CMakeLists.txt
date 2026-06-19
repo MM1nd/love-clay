@@ -17,11 +17,11 @@ target_include_directories(love-clay-renderer INTERFACE
 	"${LOVE_CLAY_CLAY_DIR}")
 target_link_libraries(love-clay-renderer INTERFACE love-native-api)
 
-add_love_native_module(love-clay
-	OUTPUT_NAME clay
+add_love_native_module(love-clay-smoke
+	OUTPUT_NAME clay_smoke
 	SOURCES
-		src/clay_impl.c
-		src/love_clay.c
-		src/love_clay_renderer_impl.c)
+		examples/smoke/native/clay_impl.c
+		examples/smoke/native/clay_smoke.c
+		examples/smoke/native/love_clay_renderer_impl.c)
 
-target_link_libraries(love-clay PRIVATE love-clay-renderer)
+target_link_libraries(love-clay-smoke PRIVATE love-clay-renderer)

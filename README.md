@@ -1,7 +1,39 @@
 # love-clay
 
-Lua bindings and a [LÖVE](https://love2d.org/) renderer for
+Native [LÖVE](https://love2d.org/) integration for
 [Clay](https://github.com/nicbarker/clay).
+
+## Purpose and Scope
+
+How do we combine [LÖVE](https://love2d.org/) and [Clay](https://github.com/nicbarker/clay)?
+
+Specifically: How do we use LÖVE as a rendering backend for Clay?
+
+Clay is a native (C) library. LÖVE however does not provide a stable external C or C++ API. Its maintainers describe the compatibility and maintenance constraints in [love2d/love#1205](https://github.com/love2d/love/issues/1205). Calling LÖVE's internal C++ implementation would couple native modules to private APIs and an unstable ABI.
+
+So this is going to be awkward either way. 
+
+(1) If we implement the renderer in Lua, we have to expose the render commands to the lua side and the user has to do the wiring. 
+
+(2) If we want to implement the renderer natively, we have to somehow interop with LÖVE natively.
+
+This repository solves the second problem. It provides two header libraries:
+
+- `love_native_api.h`, an adapter for invoking LÖVE's Lua-facing API from a
+  native Lua module.
+- `love_clay_renderer.h`, a native renderer that consumes
+  `Clay_RenderCommandArray` directly and draws it through that adapter.
+
+This can then be used in a higher-level native GUI library that uses Clay for
+layout while interoperating with LÖVE through this renderer.
+
+This repository does not provide Lua bindings for Clay.
+
+If you were interested in the first problem consider [revolucas/clay_lua_bindings](https://github.com/revolucas/clay_lua_bindings), which exposes Clay layout construction and render commands to Lua. Then write the LÖVE renderer on the Lua side.
+
+## Current renderer status
+
+Incomplete. This project is in its earliest stages.
 
 ## Development setup
 
@@ -10,74 +42,26 @@ Lua bindings and a [LÖVE](https://love2d.org/) renderer for
 it uses the same LuaJIT and native toolchain as the local LÖVE build. Set up
 that repository first by following its README.
 
-From the `love-native-modules` repository root, clone this repository into the
-modules directory:
+From the workspace root, clone this repository and Clay into the expected
+locations:
 
 ```powershell
 git clone https://github.com/MM1nd/love-clay.git modules/love-clay
-```
-
-Then clone Clay into the location expected by `love-clay`:
-
-```powershell
 git clone https://github.com/nicbarker/clay.git modules/love-clay/deps/clay
 ```
 
-## Smoke test
+## Native Smoke Test
 
-After building and packaging the module from the `love-native-modules`
-repository, run:
+The example builds as `clay_smoke.dll`.
+
+After building and packaging the workspace, run:
 
 ```powershell
 .\dist\love\Release\love.exe --console .\modules\love-clay\examples\smoke
 ```
 
-The app loads `clay.dll`, verifies that the native binding returns a valid
-minimum arena size, and displays a rectangle produced by a real Clay layout and
-the native LÖVE renderer.
-
-## LÖVE integration boundary
-
-LÖVE does not provide a stable external C or C++ API. Its maintainers explain
-the compatibility and maintenance reasons in
-[love2d/love#1205](https://github.com/love2d/love/issues/1205), including that
-internal APIs and ABI may change between releases.
-
-The renderer therefore does not call LÖVE's internal C++ implementation. It
-uses the Lua C API and the supplied `lua_State` to invoke the Lua-facing
-`love.graphics` API. This still relies on specific Lua function names and
-signatures, so those assumptions are isolated in
-[`include/love_native_api.h`](include/love_native_api.h). That header is a
-project-maintained compatibility adapter, not an official LÖVE native API, and
-must be verified when updating the LÖVE version used by this project.
-
-Native modules in the same CMake build can consume the header-only targets
-directly:
-
-```cmake
-target_link_libraries(my-module PRIVATE love-native-api)
-target_link_libraries(my-clay-module PRIVATE love-clay-renderer)
-```
-
-`love-native-api` exposes only the LÖVE adapter. `love-clay-renderer` adds the
-Clay headers and depends on `love-native-api`.
-
-## Goals
-
-This project aims to provide:
-
-- Lua bindings for declaring layouts and interacting with Clay from a LÖVE
-  application.
-- A renderer that translates Clay render commands into LÖVE drawing calls.
-- A supported way for other native Lua modules to use the same Clay integration.
-- An example LÖVE application that also serves as an end-to-end test.
-
-## Prior art
-
-[revolucas/clay_lua_bindings](https://github.com/revolucas/clay_lua_bindings)
-is useful prior art for exploring possible Lua API shapes. It is not used
-directly: it has no LÖVE renderer, no usable license grant, and its architecture
-is not a suitable foundation for this project.
+The example opens a 1920×1080 window and displays a rectangle produced by the
+native Clay-to-LÖVE path.
 
 ## License
 

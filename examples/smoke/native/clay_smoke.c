@@ -10,73 +10,64 @@
 #define LOVE_CLAY_EXPORT
 #endif
 
-typedef struct LoveClaySmokeState {
+typedef struct ClaySmokeState {
 	Clay_Context *context;
 	Clay_ErrorType errorType;
 	bool hadError;
-} LoveClaySmokeState;
+} ClaySmokeState;
 
-static void love_clay_smoke_error_handler(Clay_ErrorData error)
+static void clay_smoke_error_handler(Clay_ErrorData error)
 {
-	LoveClaySmokeState *state = (LoveClaySmokeState *)error.userData;
+	ClaySmokeState *state = (ClaySmokeState *)error.userData;
 	state->errorType = error.errorType;
 	state->hadError = true;
 }
 
-static int love_clay_smoke_state_gc(lua_State *L)
+static int clay_smoke_state_gc(lua_State *L)
 {
-	LoveClaySmokeState *state = (LoveClaySmokeState *)lua_touserdata(L, 1);
+	ClaySmokeState *state = (ClaySmokeState *)lua_touserdata(L, 1);
 
-	if (state != NULL) {
-		if (Clay_GetCurrentContext() == state->context) {
-			Clay_SetCurrentContext(NULL);
-		}
-		state->context = NULL;
+	if (state != NULL && Clay_GetCurrentContext() == state->context) {
+		Clay_SetCurrentContext(NULL);
 	}
 	return 0;
 }
 
-static LoveClaySmokeState *love_clay_create_smoke_state(lua_State *L)
+static ClaySmokeState *clay_smoke_create_state(lua_State *L)
 {
 	size_t arenaSize = Clay_MinMemorySize();
-	LoveClaySmokeState *state = (LoveClaySmokeState *)lua_newuserdata(
+	ClaySmokeState *state = (ClaySmokeState *)lua_newuserdata(
 		L,
-		sizeof(LoveClaySmokeState) + arenaSize);
+		sizeof(*state) + arenaSize);
 	Clay_Arena arena = Clay_CreateArenaWithCapacityAndMemory(
 		arenaSize,
 		(void *)(state + 1));
 	Clay_ErrorHandler errorHandler = {
-		love_clay_smoke_error_handler,
+		clay_smoke_error_handler,
 		state
 	};
-	Clay_Dimensions dimensions = { 1.0f, 1.0f };
 
 	state->context = NULL;
 	state->hadError = false;
 	if (luaL_newmetatable(L, "love-clay.smoke-state")) {
-		lua_pushcfunction(L, love_clay_smoke_state_gc);
+		lua_pushcfunction(L, clay_smoke_state_gc);
 		lua_setfield(L, -2, "__gc");
 	}
 	lua_setmetatable(L, -2);
 
-	state->context = Clay_Initialize(arena, dimensions, errorHandler);
-
+	state->context = Clay_Initialize(
+		arena,
+		(Clay_Dimensions){ 1.0f, 1.0f },
+		errorHandler);
 	if (state->context == NULL || state->hadError) {
 		luaL_error(L, "failed to initialize the Clay smoke-test context");
 	}
-
 	return state;
 }
 
-static int love_clay_min_memory_size(lua_State *L)
+static int clay_smoke_render(lua_State *L)
 {
-	lua_pushnumber(L, (lua_Number)Clay_MinMemorySize());
-	return 1;
-}
-
-static int love_clay_smoke_render(lua_State *L)
-{
-	LoveClaySmokeState *state = (LoveClaySmokeState *)lua_touserdata(
+	ClaySmokeState *state = (ClaySmokeState *)lua_touserdata(
 		L,
 		lua_upvalueindex(1));
 	float width = (float)luaL_checknumber(L, 1);
@@ -112,23 +103,17 @@ static int love_clay_smoke_render(lua_State *L)
 	if (state->hadError) {
 		return luaL_error(L, "Clay reported error type %d", (int)state->errorType);
 	}
-
 	if (!LoveClayRenderer_Render(L, commands)) {
 		return lua_error(L);
 	}
 	return 0;
 }
 
-LOVE_CLAY_EXPORT int luaopen_clay(lua_State *L)
+LOVE_CLAY_EXPORT int luaopen_clay_smoke(lua_State *L)
 {
 	lua_newtable(L);
-
-	lua_pushcfunction(L, love_clay_min_memory_size);
-	lua_setfield(L, -2, "minMemorySize");
-
-	love_clay_create_smoke_state(L);
-	lua_pushcclosure(L, love_clay_smoke_render, 1);
-	lua_setfield(L, -2, "smokeRender");
-
+	clay_smoke_create_state(L);
+	lua_pushcclosure(L, clay_smoke_render, 1);
+	lua_setfield(L, -2, "render");
 	return 1;
 }

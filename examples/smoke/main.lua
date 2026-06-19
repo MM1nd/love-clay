@@ -1,15 +1,10 @@
-local clay
+local claySmoke
 
 function love.load()
-    clay = require("clay")
-    local minMemorySize = clay.minMemorySize()
-
-    assert(type(minMemorySize) == "number", "clay.minMemorySize() must return a number")
-    assert(minMemorySize > 0, "clay.minMemorySize() must return a positive value")
-
-    print(("love-clay smoke test passed (minimum arena size: %d bytes)"):format(minMemorySize))
+    claySmoke = require("clay_smoke")
+    print("love-clay native renderer smoke test loaded")
 end
 
 function love.draw()
-    clay.smokeRender(love.graphics.getDimensions())
+    claySmoke.render(love.graphics.getDimensions())
 end
