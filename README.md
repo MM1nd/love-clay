@@ -31,6 +31,8 @@ This repository does not provide Lua bindings for Clay.
 
 If you were interested in the first problem consider [revolucas/clay_lua_bindings](https://github.com/revolucas/clay_lua_bindings), which exposes Clay layout construction and render commands to Lua. Then write the LÖVE renderer on the Lua side.
 
+> **Side Note** There is a theoretical third option. Because [`clay_lua_bindings`](https://github.com/revolucas/clay_lua_bindings) is distributed as a single C source file, it can be compiled together with `love_clay_renderer.h` in one Lua module. A small Lua-facing native function can call `Clay_EndLayout()`, pass the resulting native `Clay_RenderCommandArray` directly to `LoveClayRenderer_Render()`, and expose the combined operation to Lua. This sidesteps the need to implement the renderer in Lua while still using mostly the existing Clay bindings that come without a renderer.
+
 ## Current renderer status
 
 Incomplete. This project is in its earliest stages.
