@@ -35,7 +35,7 @@ If you were interested in the first problem consider [revolucas/clay_lua_binding
 
 ## Current renderer status
 
-Incomplete. This project is in its earliest stages.
+Incomplete. Rectangles and text are currently supported.
 
 ## Development setup
 
@@ -61,9 +61,6 @@ After building and packaging the workspace, run:
 ```powershell
 .\dist\love\Release\love.exe --console .\modules\love-clay\examples\smoke
 ```
-
-The example opens a 1920×1080 window and displays a rectangle produced by the
-native Clay-to-LÖVE path.
 
 ## License
 

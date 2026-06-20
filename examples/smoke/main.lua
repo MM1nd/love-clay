@@ -6,5 +6,5 @@ function love.load()
 end
 
 function love.draw()
-    claySmoke.render(love.graphics.getDimensions())
+    claySmoke:render(love.graphics.getDimensions())
 end
